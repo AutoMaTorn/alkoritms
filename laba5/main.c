@@ -4,16 +4,13 @@
 #define INF 1000000000
 #define N 10     // количество вершин (1..9)
 
-// -----------------------------
 // Структура ребра
-// -----------------------------
 typedef struct {
     int u, v, w;
 } Edge;
 
-// -----------------------------
+
 // Список рёбер графа — ВАШ ВАРИАНТ
-// -----------------------------
 Edge edges[] = {
     {1, 8, 6},
     {1, 9, 20},
@@ -34,36 +31,9 @@ Edge edges[] = {
 
 int E = sizeof(edges) / sizeof(edges[0]);
 
-// -----------------------------
-// Алгоритм Форда – Беллмана
-// -----------------------------
-void bellmanFord(int start, int dist[], int parent[]) {
-    for (int i = 1; i < N; i++) {
-        dist[i] = INF;
-        parent[i] = -1;
-    }
-    dist[start] = 0;
 
-    for (int k = 1; k <= 8; k++) {
-        int changed = 0;
-        for (int i = 0; i < E; i++) {
-            int u = edges[i].u;
-            int v = edges[i].v;
-            int w = edges[i].w;
 
-            if (dist[u] < INF && dist[u] + w < dist[v]) {
-                dist[v] = dist[u] + w;
-                parent[v] = u;
-                changed = 1;
-            }
-        }
-        if (!changed) break;
-    }
-}
-
-// -----------------------------
 // Алгоритм Дейкстры
-// -----------------------------
 void dijkstra(int start, int dist[], int parent[]) {
     int used[N] = {0};
 
@@ -97,9 +67,8 @@ void dijkstra(int start, int dist[], int parent[]) {
     }
 }
 
-// -----------------------------
+
 // Восстановление пути
-// -----------------------------
 void printPath(int parent[], int target) {
     if (parent[target] == -1) {
         printf("%d", target);
@@ -109,19 +78,21 @@ void printPath(int parent[], int target) {
     printf(" -> %d", target);
 }
 
-// -----------------------------
+
 // Главная функция
-// -----------------------------
 int main() {
     int dist1[N], parent1[N];
     int dist2[N], parent2[N];
 
-    int start = 1;
+    int start = 2;
+    int target = 7;
 
     printf("=== Алгоритм Дейкстры ===\n");
     dijkstra(start, dist1, parent1);
+    
+    // Вывод всех путей
     for (int i = 1; i < N; i++) {
-        printf("1 -> %d : ", i);
+        printf("%d -> %d : ", start, i);
         if (dist1[i] >= INF) {
             printf("нет пути\n");
         } else {
@@ -131,17 +102,15 @@ int main() {
         }
     }
 
-    printf("\n=== Алгоритм Форда-Беллмана ===\n");
-    bellmanFord(start, dist2, parent2);
-    for (int i = 1; i < N; i++) {
-        printf("1 -> %d : ", i);
-        if (dist2[i] >= INF) {
-            printf("нет пути\n");
-        } else {
-            printf("длина = %d, путь = ", dist2[i]);
-            printPath(parent2, i);
-            printf("\n");
-        }
+    // Выделенный вывод кратчайшего пути из 2 в 7
+    printf("\n=== Кратчайший путь из %d в %d ===\n", start, target);
+    if (dist1[target] >= INF) {
+        printf("Пути не существует\n");
+    } else {
+        printf("Длина пути: %d\n", dist1[target]);
+        printf("Путь: ");
+        printPath(parent1, target);
+        printf("\n");
     }
 
     return 0;
